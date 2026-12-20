@@ -12,36 +12,44 @@
 <link rel="stylesheet" href="radar.css">
 
 <style>
-.tabs {
-  display: flex;
-  gap: 4px;
-  margin: 16px 50px;
-  font-family: Arial, Helvetica, sans-serif;
-}
-.tab-button {
+body { margin: 24px 3vw; color: #192f39 }
+article { border-top: 1px solid #dae3e6; margin-top: 28px }
+article h3 { margin-top: 24px }
+p { max-width: 82ch; line-height: 1.55 }
+p code { font: 0.9em ui-monospace, SFMono-Regular, Consolas, monospace; background: #edf1f4; padding: 0.15em 0.35em; border-radius: 4px; overflow-wrap: anywhere }
+.config-panel { width: 50vw; margin-top: 12px; background: #152e37; color: #e1f6ec; border-radius: 8px; overflow: hidden }
+.config-panel button { display: block; margin: 8px 8px 0 auto }
+.config-panel pre { max-height: 380px; overflow: auto; padding: 0 16px 16px; margin: 0 }
+figure { margin: 16px auto 0 }
+svg { display: block; width: 100%; height: auto }
+.radar-table { top: 0 !important; width: 100%; margin: 0 !important; table-layout: fixed; overflow-wrap: anywhere }
+.radar-table td { padding-right: 8px }
+button {
   padding: 8px 16px;
   border: 1px solid #ccc;
   background: #f5f5f5;
   cursor: pointer;
   font-size: 14px;
 }
-.tab-button.active {
+button:hover, button[aria-expanded=true] {
   background: #333;
   color: #fff;
   border-color: #333;
-}
-.tab-panel {
-  display: none;
-}
-.tab-panel.active {
-  display: block;
 }
 </style>
 </head>
 
 <body>
 
-  <main id="demos"></main>
+  <a href="https://github.com/zalando/tech-radar" title="Tech Radar on GitHub" style="float: right">
+    <img src="github.svg" width="24" height="24" alt="Tech Radar on GitHub">
+  </a>
+  <h1>Tech Radar configuration examples</h1>
+  <nav><a href="#examples">Basic configuration options</a> · <a href="#demos">Different quadrant counts</a></nav>
+  <main>
+    <section id="examples"><h2>Basic configuration options</h2></section>
+    <section id="demos"><h2>Compare quadrant counts</h2></section>
+  </main>
 
 <script>
 function demo_entries(numQuadrants, numRings) {
@@ -85,15 +93,15 @@ function demo_config(svgId, numQuadrants, options) {
   };
 }
 
-var demos = d3.select("#demos");
-[2, 3, 4, 5, 6, 7, 8, 10, 12, 20, 24].forEach(function(count) {
-  var id = "radar" + count;
-  demos.append("h2").style("font-family", "Arial, Helvetica").text(count + " quadrants");
-  demos.append("svg").attr("id", id);
-  radar_visualization(demo_config(id, count));
-});
-
 </script>
+<script src="demo-examples.js"></script>
 
+  <footer style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #dae3e6; padding-top: 20px">
+    <a href="https://github.com/zalando/tech-radar">
+      <img src="github.svg" width="20" height="20" alt="" style="vertical-align: middle">
+      zalando/tech-radar
+    </a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
 </body>
 </html>
