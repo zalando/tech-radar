@@ -1,0 +1,14 @@
+article { margin-bottom: 16px; padding: clamp(12px, 2vw, 28px) }
+article h3 { margin: 0; font-size: 18px }
+.example-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.example-navigation { display: flex; gap: 4px }
+.example-navigation button:disabled { cursor: default }
+.apply { display: inline-block; margin-left: 8px; text-decoration: none }
+p { max-width: 82ch; line-height: 1.55; color: #526974 }
+.config-panel { width: 50vw; margin-top: 12px; background: #152e37; color: #e1f6ec; border-radius: 8px; overflow: hidden }
+.config-panel button { display: block; margin: 8px 8px 0 auto; color: #192f39 }
+.config-panel pre { max-height: 380px; overflow: auto; padding: 0 16px 16px; margin: 0 }
+figure { margin: 16px auto 0 }
+svg { width: 100%; height: auto }
+.radar-table { width: 100%; margin: 0 !important; table-layout: fixed; overflow-wrap: anywhere }
+.radar-table td { vertical-align: top }
