@@ -96,6 +96,77 @@ Radar](http://opensource.zalando.com/tech-radar/).
 See also our [Configuration playground](https://opensource.zalando.com/tech-radar/demo/) and 
 [Configuration examples](https://opensource.zalando.com/tech-radar/demo/examples.html#examples).
 
+## Configuration reference
+
+Pass a configuration object to `radar_visualization(config)`. The tables below describe
+the current [renderer](docs/radar.js). Examples show values, not necessarily defaults.
+Names such as `rings[].color` refer to a property on each object in an array.
+
+Entries is recommended to be populated from a separate file, see
+[docs/index.html#L21-L46](https://github.com/zalando/tech-radar/blob/master/docs/index.html#L21-L46) for an example.
+
+### Radar structure
+
+Provide `quadrants`, `rings` and `entries`. Each entry uses zero-based indices into
+the first two arrays. For example, `quadrant: 1` and `ring: 0` place a technology in
+the second sector and the innermost ring.
+
+| Name | Purpose | Example |
+| --- | --- | --- |
+| `quadrants` | Defines radar sections in clockwise order. | `[{"name":"Tools"},{"name":"Platforms"}]` |
+| `quadrants[].name` | Set the heading above a quadrant's legend. | `"Tools"` |
+| `rings` | Defines the rings from the center outward. | `[{"name":"ADOPT","color":"#5ba300"}]` |
+| `rings[].name` | Ring's label on the radar and in the legend. | `"ADOPT"` |
+| `rings[].color` | Color for the ring label, legend heading and technology markers. | `"#5ba300"` |
+| `rings[].description` | Description shown optional ring descriptions table (see `print_ring_descriptions_table`). | `"Recommended for production."` |
+| `entries` | Lists the technologies to display on the radar. | `[{"label":"D3","quadrant":1,"ring":0,"active":true,"moved":0}]` |
+
+### Technology entries
+
+| Name | Purpose | Example |
+| --- | --- | --- |
+| `entries[].label` | Name the technology in the legend and tooltip. | `"D3"` |
+| `entries[].quadrant` | Select a sector by its index in `quadrants`. | `1` |
+| `entries[].ring` | Select a ring by its index in `rings`. | `0` |
+| `entries[].active` | Enable the marker link. Outside print layout, active markers also show their initial, ring color and tooltip. | `true` |
+| `entries[].link` | Set the destination for the legend entry and active marker. | `"https://d3js.org/"` |
+| `entries[].moved` | Choose a marker: `1` moved inward ▲, `-1` moved outward ▼, `0` unchanged ●, `2` new ★. | `2` |
+| `links_in_new_tabs` | Open technology links in new tabs instead of the current tab. Defaults to `true`. | `true` |
+
+### Display and appearance
+
+| Name | Purpose | Example |
+| --- | --- | --- |
+| `svg` | Select the target SVG by its HTML ID, without `#`. Takes precedence over `svg_id`. Defaults to `"radar"` if neither is supplied. | `"radar"` |
+| `svg_id` | Select the target SVG when `svg` is omitted. Defaults to `"radar"`. Use `svg` with release 0.12. | `"radar"` |
+| `title` | Display a heading above the radar. | `"Engineering Radar"` |
+| `date` | Display a date or edition below the title. | `"May 2026"` |
+| `repo_url` | Set the destination of the title link. Defaults to `"#"`. | `"https://github.com/zalando/tech-radar"` |
+| `print_layout` | Show the title, date, legends, ring labels, movement key and numbered markers. Set to `false` for a simplified radar. Defaults to `true`. | `true` |
+| `print_ring_descriptions_table` | Adds a table below the radar using `rings[].description`. Defaults to `false`. | `false` |
+| `width` | Sets the canvas width in pixels before scaling. Defaults to `1450`. | `1450` |
+| `height` | Sets the canvas height in pixels before scaling. Defaults to `1000`. | `1000` |
+| `scale` | Multiplies both canvas dimensions and the drawing size. Defaults to `1`. | `1` |
+| `zoomed_quadrant` | Frame one quadrant by its zero-based index. Omit this property to show the full radar. | `2` |
+| `font_family` | Set the font and fallbacks. Font metrics affect legend wrapping. Defaults to `"Arial, Helvetica"`. | `"Arial, sans-serif"` |
+| `colors` | Replace the default palette. The defaults below apply only when `colors` is omitted. Supply all three colors when customizing it. | `{"background":"#fff","grid":"#bbb","inactive":"#ddd"}` |
+| `colors.background` | Set the SVG background color. Defaults to `"#fff"`. | `"#fff"` |
+| `colors.grid` | Color for the radar circles and quadrant boundaries. Defaults to `"#dddde0"`. | `"#bbb"` |
+| `colors.inactive` | Color for inactive markers when `print_layout` is `false`. Defaults to `"#ddd"`. | `"#ddd"` |
+
+### Legend and positioning
+
+Offsets are measured in pixels from the radar center before scaling.
+Positive `x` moves right and positive `y` moves down.
+
+| Name | Purpose | Example |
+| --- | --- | --- |
+| `title_offset` | Position the title and date together. Defaults to `{"x": -675, "y": -420}`. | `{"x": -675, "y": -420}` |
+| `footer_offset` | Position the movement key. Defaults to `{"x": -155, "y": 450}`. | `{"x": -155, "y": 450}` |
+| `legend_offset` | Override positions by quadrant index. Defaults to automatic placement. Use `null` or omit trailing positions to keep it for individual quadrants. | `[null, {"x": -675, "y": 90}]` |
+| `legend_column_width` | Set the spacing between legend columns and the width at which names wrap. Defaults to `140` pixels. | `140` |
+| `legend_line_height` | Set the vertical distance between wrapped lines. Defaults to `10` pixels. | `15` |
+
 ## Deployment
 
 Tech Radar is a static page, so it can be deployed using any hosting provider of your choice offering static page hosting.
@@ -125,7 +196,7 @@ http://localhost:3000/
 ```
 The MIT License (MIT)
 
-Copyright (c) 2017-2025 Zalando SE
+Copyright (c) 2017-2026 Zalando SE
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
