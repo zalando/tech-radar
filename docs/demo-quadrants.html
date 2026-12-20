@@ -41,14 +41,7 @@
 
 <body>
 
-  <h2 style="font-family: Arial, Helvetica">4 quadrants</h2>
-  <svg id="radar4"></svg>
-
-  <h2 style="font-family: Arial, Helvetica">6 quadrants</h2>
-  <svg id="radar6"></svg>
-
-  <h2 style="font-family: Arial, Helvetica">8 quadrants</h2>
-  <svg id="radar8"></svg>
+  <main id="demos"></main>
 
 <script>
 function demo_entries(numQuadrants, numRings) {
@@ -61,7 +54,7 @@ function demo_entries(numQuadrants, numRings) {
         entries.push({
           quadrant: q,
           ring: r,
-          label: labels[(q + r + i) % labels.length] + " " + q + "." + r + "." + i,
+          label: labels[(q + r + i) % labels.length] + " " + numQuadrants + "." + r + "." + (entries.length + 1),
           active: true,
           moved: (q + r + i) % 4 - 1
         });
@@ -92,15 +85,13 @@ function demo_config(svgId, numQuadrants, options) {
   };
 }
 
-function render_radar(config) {
-  var existingTables = new Set(document.querySelectorAll("body > table.radar-table"));
-  radar_visualization(config);
-}
-
-var radar4Config = demo_config("radar4", 4);
-render_radar(radar4Config);
-render_radar(demo_config("radar6", 6));
-render_radar(demo_config("radar8", 8));
+var demos = d3.select("#demos");
+[2, 3, 4, 5, 6, 7, 8, 10, 12, 20, 24].forEach(function(count) {
+  var id = "radar" + count;
+  demos.append("h2").style("font-family", "Arial, Helvetica").text(count + " quadrants");
+  demos.append("svg").attr("id", id);
+  radar_visualization(demo_config(id, count));
+});
 
 </script>
 

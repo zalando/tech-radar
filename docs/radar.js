@@ -23,7 +23,7 @@
 
 function radar_visualization(config) {
 
-  config.svg_id = config.svg || "radar";
+  config.svg_id = config.svg || config.svg_id || "radar";
   config.width = config.width || 1450;
   config.height = config.height || 1000;
   config.colors = ("colors" in config) ? config.colors : {
@@ -60,11 +60,15 @@ function radar_visualization(config) {
   const numRings = config.rings.length;
 
   // each quadrant spans an equal sector of the circle;
-  // radial_min / radial_max are multiples of PI, normalized to (-1, 1]
+  // Bounds are multiples of PI; a sector crossing PI stays contiguous.
+  // Rotate odd layouts by a quarter sector to center a sector at 12 o'clock.
+  const rotationOffset = numQuadrants % 2 === 0
+    ? 0
+    : (numQuadrants % 4 === 1 ? 1 : -1) / (2 * numQuadrants);
   const quadrants = [];
   for (var i = 0; i < numQuadrants; i++) {
-    var radial_min = 2 * i / numQuadrants;
-    var radial_max = 2 * (i + 1) / numQuadrants;
+    var radial_min = rotationOffset + 2 * i / numQuadrants;
+    var radial_max = rotationOffset + 2 * (i + 1) / numQuadrants;
     if (radial_min >= 1) {
       radial_min -= 2;
       radial_max -= 2;
@@ -165,8 +169,12 @@ function radar_visualization(config) {
   function bounded_wedge(polar, t_min, t_max, r_min, r_max) {
     var r = bounded_interval(polar.r, r_min, r_max);
     var margin = angular_margin(t_min, t_max, r);
+    // Use the equivalent atan2 angle nearest the sector midpoint.
+    var midpoint = (t_min + t_max) / 2;
+    var turn = 2 * Math.PI;
+    var t = polar.t + turn * Math.round((midpoint - polar.t) / turn);
     return {
-      t: bounded_interval(polar.t, t_min + margin, t_max - margin),
+      t: bounded_interval(t, t_min + margin, t_max - margin),
       r: r
     }
   }
@@ -305,6 +313,8 @@ function radar_visualization(config) {
     .attr("width", scaled_width)
     .attr("height", scaled_height);
 
+  // Preserve legacy IDs on the first radar and isolate subsequent instances.
+  const idPrefix = document.getElementById("bubble") ? config.svg_id + "-" : "";
   var radar = svg.append("g");
   if ("zoomed_quadrant" in config) {
     svg.attr("viewBox", viewbox(config.zoomed_quadrant));
@@ -321,7 +331,7 @@ function radar_visualization(config) {
   // with an even number of quadrants opposite boundaries share one line,
   // with an odd number each boundary is drawn as a ray from the center
   for (var i = 0; i < (numQuadrants % 2 === 0 ? numQuadrants / 2 : numQuadrants); i++) {
-    var angle = 2 * Math.PI * i / numQuadrants;
+    var angle = quadrants[i].radial_min * Math.PI;
     var x = outerRadius * Math.cos(angle), y = outerRadius * Math.sin(angle);
     grid.append("line")
       .attr("x1", numQuadrants % 2 === 0 ? -x : 0).attr("y1", numQuadrants % 2 === 0 ? -y : 0)
@@ -330,7 +340,7 @@ function radar_visualization(config) {
       .style("stroke-width", 1);
   }
 
-  // background color. Usage `.attr("filter", "url(#solid)")`
+  // Background color for highlighted legend entries.
   // SOURCE: https://stackoverflow.com/a/31013492/2609980
   var defs = grid.append("defs");
   var filter = defs.append("filter")
@@ -338,7 +348,7 @@ function radar_visualization(config) {
     .attr("y", 0)
     .attr("width", 1)
     .attr("height", 1)
-    .attr("id", "solid");
+    .attr("id", idPrefix + "solid");
   filter.append("feFlood")
     .attr("flood-color", "rgb(0, 0, 0, 0.8)");
   filter.append("feComposite")
@@ -450,7 +460,7 @@ function radar_visualization(config) {
             .append("text")
               .attr("transform", function(d, i) { return legend_transform(quadrant, ring, config.legend_column_width, i, previousLegendHeight); })
               .attr("class", "legend" + quadrant + ring)
-              .attr("id", function(d, i) { return "legendItem" + d.id; })
+              .attr("id", function(d) { return idPrefix + "legendItem" + d.id; })
               .text(function(d) { return d.id + ". " + d.label; })
               .style("font-family", config.font_family)
               .style("font-size", "11px")
@@ -511,11 +521,11 @@ function radar_visualization(config) {
 
   // layer for entries
   var rink = radar.append("g")
-    .attr("id", "rink");
+    .attr("id", idPrefix + "rink");
 
   // rollover bubble (on top of everything else)
   var bubble = radar.append("g")
-    .attr("id", "bubble")
+    .attr("id", idPrefix + "bubble")
     .attr("x", 0)
     .attr("y", 0)
     .style("opacity", 0)
@@ -535,38 +545,38 @@ function radar_visualization(config) {
 
   function showBubble(d) {
     if (d.active || config.print_layout) {
-      var tooltip = d3.select("#bubble text")
+      var tooltip = bubble.select("text")
         .text(d.label);
       var bbox = tooltip.node().getBBox();
-      d3.select("#bubble")
+      bubble
         .attr("transform", translate(d.x - bbox.width / 2, d.y - 16))
         .style("opacity", 0.8);
-      d3.select("#bubble rect")
+      bubble.select("rect")
         .attr("x", -5)
         .attr("y", -bbox.height)
         .attr("width", bbox.width + 10)
         .attr("height", bbox.height + 4);
-      d3.select("#bubble path")
+      bubble.select("path")
         .attr("transform", translate(bbox.width / 2 - 5, 3));
     }
   }
 
   function hideBubble(d) {
-    var bubble = d3.select("#bubble")
+    bubble
       .attr("transform", translate(0,0))
       .style("opacity", 0);
   }
 
   function highlightLegendItem(d) {
-    var legendItem = document.getElementById("legendItem" + d.id);
-    legendItem.setAttribute("filter", "url(#solid)");
-    legendItem.setAttribute("fill", "white");
+    svg.select("#" + idPrefix + "legendItem" + d.id)
+      .attr("filter", "url(#" + idPrefix + "solid)")
+      .attr("fill", "white");
   }
 
   function unhighlightLegendItem(d) {
-    var legendItem = document.getElementById("legendItem" + d.id);
-    legendItem.removeAttribute("filter");
-    legendItem.removeAttribute("fill");
+    svg.select("#" + idPrefix + "legendItem" + d.id)
+      .attr("filter", null)
+      .attr("fill", null);
   }
 
   // draw blips on radar
