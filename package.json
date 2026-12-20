@@ -18,7 +18,7 @@
   "scripts": {
     "start": "browser-sync docs -w",
     "lint": "npm run lint:js && npm run lint:html",
-    "lint:js": "eslint docs/*.js",
-    "lint:html": "eslint docs/*.html"
+    "lint:js": "eslint docs/*.js docs/demo/*.js",
+    "lint:html": "eslint docs/*.html docs/demo/*.html"
   }
 }
