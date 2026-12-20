@@ -63,8 +63,8 @@ radar_visualization({
   entries: [
    {
       label: "Some Entry",
-      quadrant: 3,          // 0,1,2,3 (counting clockwise, starting from bottom right)
-      ring: 2,              // 0,1,2,3 (starting from inside)
+      quadrant: 3,          // 0..N-1 (counting clockwise, starting from bottom right)
+      ring: 2,              // 0..M-1 (starting from inside)
       moved: -1             // -1 = moved out (triangle pointing down)
                             //  0 = not moved (circle)
                             //  1 = moved in  (triangle pointing up)
@@ -77,6 +77,11 @@ radar_visualization({
 
 Entries are positioned automatically so that they don't overlap. The "scale" parameter can help
 in adjusting the size of the radar.
+
+The number of quadrants and rings is derived from the `quadrants` and `rings` arrays &mdash;
+you can use 4, 6, 8 or any other count. Each quadrant spans an equal sector of the circle and
+each ring an equal share of the radius. Legend positions are generated automatically, but can
+still be overridden per quadrant via `legend_offset` (one `{x, y}` entry per quadrant).
 
 As a working example, you can check out `docs/index.html` &mdash; the source of our [public Tech
 Radar](http://zalando.github.io/tech-radar/).

@@ -35,12 +35,6 @@ function radar_visualization(config) {
   config.links_in_new_tabs = ("links_in_new_tabs" in config) ? config.links_in_new_tabs : true;
   config.repo_url = config.repo_url || '#';
   config.print_ring_descriptions_table = ("print_ring_descriptions_table" in config) ? config.print_ring_descriptions_table : false;
-  config.legend_offset = config.legend_offset || [
-    { x: 450, y: 90 },
-    { x: -675, y: 90 },
-    { x: -675, y: -310 },
-    { x: 450, y: -310 }
-  ]
   config.title_offset = config.title_offset || { x: -675, y: -420 };
   config.footer_offset = config.footer_offset || { x: -155, y: 450 };
   config.legend_column_width = config.legend_column_width || 140
@@ -62,20 +56,82 @@ function radar_visualization(config) {
     return min + (random() + random()) * 0.5 * (max - min);
   }
 
-  // radial_min / radial_max are multiples of PI
-  const quadrants = [
-    { radial_min: 0, radial_max: 0.5, factor_x: 1, factor_y: 1 },
-    { radial_min: 0.5, radial_max: 1, factor_x: -1, factor_y: 1 },
-    { radial_min: -1, radial_max: -0.5, factor_x: -1, factor_y: -1 },
-    { radial_min: -0.5, radial_max: 0, factor_x: 1, factor_y: -1 }
-  ];
+  const numQuadrants = config.quadrants.length;
+  const numRings = config.rings.length;
 
-  const rings = [
-    { radius: 130 },
-    { radius: 220 },
-    { radius: 310 },
-    { radius: 400 }
-  ];
+  // each quadrant spans an equal sector of the circle;
+  // radial_min / radial_max are multiples of PI, normalized to (-1, 1]
+  const quadrants = [];
+  for (var i = 0; i < numQuadrants; i++) {
+    var radial_min = 2 * i / numQuadrants;
+    var radial_max = 2 * (i + 1) / numQuadrants;
+    if (radial_min >= 1) {
+      radial_min -= 2;
+      radial_max -= 2;
+    }
+    quadrants.push({ radial_min: radial_min, radial_max: radial_max });
+  }
+
+  // ring radii evenly spaced up to the outer radius (400)
+  const rings = [];
+  for (var i = 0; i < numRings; i++) {
+    rings.push({ radius: 40 + Math.round(360 / numRings * (i + 1)) });
+  }
+  const outerRadius = rings[numRings - 1].radius;
+
+  // distribute quadrant legends on the left and right side of the radar,
+  // ordered top to bottom by each quadrant's angular midpoint;
+  // uses the partitioned entries to estimate legend block heights, so it
+  // must be called after the entries have been segmented
+  function default_legend_offset(segmented) {
+    var right = [], left = [], center = [];
+    for (var i = 0; i < numQuadrants; i++) {
+      var angle = (quadrants[i].radial_min + quadrants[i].radial_max) / 2 * Math.PI;
+      var q = { index: i, x: Math.cos(angle), y: Math.sin(angle) };
+      if (q.x > 1e-9) {
+        right.push(q);
+      } else if (q.x < -1e-9) {
+        left.push(q);
+      } else {
+        center.push(q); // quadrant points straight up or down
+      }
+    }
+    // assign centered quadrants to the side with fewer legends
+    center.forEach(function(q) {
+      (right.length <= left.length ? right : left).push(q);
+    });
+    // rough height of a quadrant's legend block: ring headers plus entries
+    // (allowing for some labels wrapping to a second line), per ring column
+    function estimate_height(quadrant) {
+      var columns = [];
+      for (var ring = 0; ring < numRings; ring++) {
+        var column = Math.floor(ring / 2);
+        var entries = segmented[quadrant][ring].length;
+        var height = 36 + Math.ceil(entries * 1.3) * config.legend_line_height;
+        columns[column] = (columns[column] || 0) + height;
+      }
+      return Math.max.apply(null, columns);
+    }
+    var offsets = new Array(numQuadrants);
+    [[right, 450], [left, -675]].forEach(function(side) {
+      var list = side[0], x = side[1];
+      list.sort(function(a, b) { return a.y - b.y; }); // top to bottom
+      if (list.length <= 2) {
+        list.forEach(function(q, position) {
+          var y = list.length === 1 ? -110 : -310 + position * 400;
+          offsets[q.index] = { x: x, y: y };
+        });
+      } else {
+        // stack blocks from the top, leaving room for each block's content
+        var y = -310;
+        list.forEach(function(q) {
+          offsets[q.index] = { x: x, y: Math.round(y) };
+          y += estimate_height(q.index) + 60; // 60 = quadrant title + gap
+        });
+      }
+    });
+    return offsets;
+  }
 
   function polar(cartesian) {
     var x = cartesian.x;
@@ -99,17 +155,19 @@ function radar_visualization(config) {
     return Math.min(Math.max(value, low), high);
   }
 
-  function bounded_ring(polar, r_min, r_max) {
-    return {
-      t: polar.t,
-      r: bounded_interval(polar.r, r_min, r_max)
-    }
+  // margin (in radians) keeping blips ~12px away from the quadrant's
+  // bounding grid lines, capped so narrow sectors stay usable
+  function angular_margin(t_min, t_max, r) {
+    var margin = Math.asin(Math.min(1, 12 / Math.max(r, 12)));
+    return Math.min(margin, 0.4 * (t_max - t_min) / 2);
   }
 
-  function bounded_box(point, min, max) {
+  function bounded_wedge(polar, t_min, t_max, r_min, r_max) {
+    var r = bounded_interval(polar.r, r_min, r_max);
+    var margin = angular_margin(t_min, t_max, r);
     return {
-      x: bounded_interval(point.x, min.x, max.x),
-      y: bounded_interval(point.y, min.y, max.y)
+      t: bounded_interval(polar.t, t_min + margin, t_max - margin),
+      r: r
     }
   }
 
@@ -122,25 +180,19 @@ function radar_visualization(config) {
       t: quadrants[quadrant].radial_max * Math.PI,
       r: rings[ring].radius
     };
-    var cartesian_min = {
-      x: 15 * quadrants[quadrant].factor_x,
-      y: 15 * quadrants[quadrant].factor_y
-    };
-    var cartesian_max = {
-      x: rings[3].radius * quadrants[quadrant].factor_x,
-      y: rings[3].radius * quadrants[quadrant].factor_y
-    };
+    function clip(d) {
+      var p = bounded_wedge(polar(d), polar_min.t, polar_max.t, polar_min.r + 15, polar_max.r - 15);
+      var c = cartesian(p);
+      d.x = c.x; // adjust data too!
+      d.y = c.y;
+    }
     return {
       clipx: function(d) {
-        var c = bounded_box(d, cartesian_min, cartesian_max);
-        var p = bounded_ring(polar(c), polar_min.r + 15, polar_max.r - 15);
-        d.x = cartesian(p).x; // adjust data too!
+        clip(d);
         return d.x;
       },
       clipy: function(d) {
-        var c = bounded_box(d, cartesian_min, cartesian_max);
-        var p = bounded_ring(polar(c), polar_min.r + 15, polar_max.r - 15);
-        d.y = cartesian(p).y; // adjust data too!
+        clip(d); // idempotent after clipx
         return d.y;
       },
       random: function() {
@@ -151,6 +203,16 @@ function radar_visualization(config) {
       }
     }
   }
+
+  // drop entries that reference a quadrant or ring that does not exist
+  config.entries = config.entries.filter(function(entry) {
+    var valid = entry.quadrant >= 0 && entry.quadrant < numQuadrants &&
+      entry.ring >= 0 && entry.ring < numRings;
+    if (!valid) {
+      console.error("Entry '" + entry.label + "' has an invalid quadrant or ring index.");
+    }
+    return valid;
+  });
 
   // position each entry randomly in its segment
   for (var i = 0; i < config.entries.length; i++) {
@@ -164,10 +226,10 @@ function radar_visualization(config) {
   }
 
   // partition entries according to segments
-  var segmented = new Array(4);
-  for (let quadrant = 0; quadrant < 4; quadrant++) {
-    segmented[quadrant] = new Array(4);
-    for (var ring = 0; ring < 4; ring++) {
+  var segmented = new Array(numQuadrants);
+  for (let quadrant = 0; quadrant < numQuadrants; quadrant++) {
+    segmented[quadrant] = new Array(numRings);
+    for (var ring = 0; ring < numRings; ring++) {
       segmented[quadrant][ring] = [];
     }
   }
@@ -176,10 +238,26 @@ function radar_visualization(config) {
     segmented[entry.quadrant][entry.ring].push(entry);
   }
 
+  var generated_legend_offset = default_legend_offset(segmented);
+  config.legend_offset = config.legend_offset || generated_legend_offset;
+  // fill in generated positions for quadrants missing from a custom legend_offset
+  for (var i = 0; i < numQuadrants; i++) {
+    config.legend_offset[i] = config.legend_offset[i] || generated_legend_offset[i];
+  }
+
+  // order quadrants by screen position of their angular midpoint:
+  // top half before bottom half, each from left to right
+  var quadrant_order = quadrants.map(function(q, index) {
+    var angle = (q.radial_min + q.radial_max) / 2 * Math.PI;
+    return { index: index, x: Math.cos(angle), y: Math.sin(angle) };
+  }).sort(function(a, b) {
+    return (a.y < -1e-9 ? 0 : 1) - (b.y < -1e-9 ? 0 : 1) || a.x - b.x;
+  }).map(function(q) { return q.index; });
+
   // assign unique sequential id to each entry
   var id = 1;
-  for (quadrant of [2,3,1,0]) {
-    for (var ring = 0; ring < 4; ring++) {
+  for (quadrant of quadrant_order) {
+    for (var ring = 0; ring < numRings; ring++) {
       var entries = segmented[quadrant][ring];
       entries.sort(function(a,b) { return a.label.localeCompare(b.label); })
       for (var i=0; i<entries.length; i++) {
@@ -193,11 +271,27 @@ function radar_visualization(config) {
   }
 
   function viewbox(quadrant) {
+    var t_min = quadrants[quadrant].radial_min * Math.PI;
+    var t_max = quadrants[quadrant].radial_max * Math.PI;
+    // bounding box of the quadrant's sector, enlarged by a 20px margin
+    var xs = [0], ys = [0];
+    var angles = [t_min, t_max];
+    // include cardinal angles inside the sector, where cos/sin hit extremes
+    for (var k = Math.ceil(t_min / (Math.PI / 2)); k * Math.PI / 2 < t_max; k++) {
+      angles.push(k * Math.PI / 2);
+    }
+    angles.forEach(function(a) {
+      xs.push(outerRadius * Math.cos(a));
+      ys.push(outerRadius * Math.sin(a));
+    });
+    var x_min = Math.min.apply(null, xs) - 20, x_max = Math.max.apply(null, xs) + 20;
+    var y_min = Math.min.apply(null, ys) - 20, y_max = Math.max.apply(null, ys) + 20;
+    var side = Math.max(x_max - x_min, y_max - y_min);
     return [
-      Math.max(0, quadrants[quadrant].factor_x * 400) - 420,
-      Math.max(0, quadrants[quadrant].factor_y * 400) - 420,
-      440,
-      440
+      (x_min + x_max - side) / 2,
+      (y_min + y_max - side) / 2,
+      side,
+      side
     ].join(" ");
   }
 
@@ -223,17 +317,18 @@ function radar_visualization(config) {
   // define default font-family
   config.font_family = config.font_family || "Arial, Helvetica";
 
-  // draw grid lines
-  grid.append("line")
-    .attr("x1", 0).attr("y1", -400)
-    .attr("x2", 0).attr("y2", 400)
-    .style("stroke", config.colors.grid)
-    .style("stroke-width", 1);
-  grid.append("line")
-    .attr("x1", -400).attr("y1", 0)
-    .attr("x2", 400).attr("y2", 0)
-    .style("stroke", config.colors.grid)
-    .style("stroke-width", 1);
+  // draw grid lines along the quadrant boundaries;
+  // with an even number of quadrants opposite boundaries share one line,
+  // with an odd number each boundary is drawn as a ray from the center
+  for (var i = 0; i < (numQuadrants % 2 === 0 ? numQuadrants / 2 : numQuadrants); i++) {
+    var angle = 2 * Math.PI * i / numQuadrants;
+    var x = outerRadius * Math.cos(angle), y = outerRadius * Math.sin(angle);
+    grid.append("line")
+      .attr("x1", numQuadrants % 2 === 0 ? -x : 0).attr("y1", numQuadrants % 2 === 0 ? -y : 0)
+      .attr("x2", x).attr("y2", y)
+      .style("stroke", config.colors.grid)
+      .style("stroke-width", 1);
+  }
 
   // background color. Usage `.attr("filter", "url(#solid)")`
   // SOURCE: https://stackoverflow.com/a/31013492/2609980
@@ -274,7 +369,7 @@ function radar_visualization(config) {
   }
 
   function legend_transform(quadrant, ring, legendColumnWidth, index=null, previousHeight = null) {
-    const dx = ring < 2 ? 0 : legendColumnWidth;
+    const dx = Math.floor(ring / 2) * legendColumnWidth;
     let dy = (index == null ? -16 : index * config.legend_line_height);
 
     if (ring % 2 === 1) {
@@ -319,7 +414,7 @@ function radar_visualization(config) {
 
     // legend
     const legend = radar.append("g");
-    for (let quadrant = 0; quadrant < 4; quadrant++) {
+    for (let quadrant = 0; quadrant < numQuadrants; quadrant++) {
       legend.append("text")
         .attr("transform", translate(
           config.legend_offset[quadrant].x,
@@ -330,7 +425,7 @@ function radar_visualization(config) {
         .style("font-size", "18px")
         .style("font-weight", "bold");
       let previousLegendHeight = 0
-      for (let ring = 0; ring < 4; ring++) {
+      for (let ring = 0; ring < numRings; ring++) {
         if (ring % 2 === 0) {
           previousLegendHeight = 0
         }

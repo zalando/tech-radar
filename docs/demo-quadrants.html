@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tech Radar &mdash; quadrant and legend demo</title>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="radar.js"></script>
+
+<link rel="stylesheet" href="radar.css">
+
+<style>
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 16px 50px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.tab-button {
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 14px;
+}
+.tab-button.active {
+  background: #333;
+  color: #fff;
+  border-color: #333;
+}
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+}
+</style>
+</head>
+
+<body>
+
+  <h2 style="font-family: Arial, Helvetica">4 quadrants</h2>
+  <svg id="radar4"></svg>
+
+  <h2 style="font-family: Arial, Helvetica">6 quadrants</h2>
+  <svg id="radar6"></svg>
+
+  <h2 style="font-family: Arial, Helvetica">8 quadrants</h2>
+  <svg id="radar8"></svg>
+
+<script>
+function demo_entries(numQuadrants, numRings) {
+  var entries = [];
+  var labels = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta"];
+  for (var q = 0; q < numQuadrants; q++) {
+    for (var r = 0; r < numRings; r++) {
+      var count = 2 + ((q + r) % 3);
+      for (var i = 0; i < count; i++) {
+        entries.push({
+          quadrant: q,
+          ring: r,
+          label: labels[(q + r + i) % labels.length] + " " + q + "." + r + "." + i,
+          active: true,
+          moved: (q + r + i) % 4 - 1
+        });
+      }
+    }
+  }
+  return entries;
+}
+
+function demo_config(svgId, numQuadrants, options) {
+  options = options || {};
+  return {
+    svg: svgId,
+    title: options.title || (numQuadrants + "-Quadrant Demo Radar"),
+    date: "demo",
+    print_layout: options.print_layout !== undefined ? options.print_layout : true,
+    print_ring_descriptions_table: options.details || false,
+    quadrants: Array.from({ length: numQuadrants }, function(_, i) {
+      return { name: "QUADRANT " + (i + 1) };
+    }),
+    rings: [
+      { name: "ADOPT", color: "#5ba300", description: "Technologies we have high confidence in." },
+      { name: "TRIAL", color: "#009eb0", description: "Technologies worth pursuing; we have seen them work." },
+      { name: "ASSESS", color: "#c7ba00", description: "Technologies worth exploring to understand their potential." },
+      { name: "HOLD", color: "#e09b96", description: "Technologies to avoid for new projects." }
+    ],
+    entries: demo_entries(numQuadrants, 4)
+  };
+}
+
+function render_radar(config) {
+  var existingTables = new Set(document.querySelectorAll("body > table.radar-table"));
+  radar_visualization(config);
+}
+
+var radar4Config = demo_config("radar4", 4);
+render_radar(radar4Config);
+render_radar(demo_config("radar6", 6));
+render_radar(demo_config("radar8", 8));
+
+</script>
+
+</body>
+</html>
