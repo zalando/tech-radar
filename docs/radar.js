@@ -645,7 +645,7 @@ function radar_visualization(config) {
   }
 
   // distribute blips, while avoiding collisions
-  d3.forceSimulation()
+  var simulation = d3.forceSimulation()
     .nodes(config.entries)
     .velocityDecay(0.19) // magic number (found by experimentation)
     .force("collision", d3.forceCollide().radius(12).strength(0.85))
@@ -701,4 +701,5 @@ function radar_visualization(config) {
   if (config.print_ring_descriptions_table) {
     ringDescriptionsTable();
   }
+  return simulation;
 }

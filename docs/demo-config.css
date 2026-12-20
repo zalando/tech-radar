@@ -1,0 +1,43 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #192f39; font: 14px/1.45 system-ui, sans-serif; background: #f1f5f6 }
+header, footer, .bar, nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; background: white }
+header, footer { padding: 12px 2vw }
+header div, strong, #stats, #status { margin-right: auto }
+small, a, #status, .changed { color: #006d63 }
+small { font-weight: 750; letter-spacing: .15em }
+h1 { margin: 0; font-size: 21px }
+button, select, input, textarea { font: inherit; color: inherit; background: white; border: 1px solid #c8d5db; border-radius: 6px; padding: 6px 9px; min-width: 0; max-width: 100%; accent-color: #00796b }
+button, summary, select { cursor: pointer }
+button:hover { background: #e6f4f1 }
+button.primary, button[aria-pressed=true] { background: #006d63; color: white; border-color: #006d63 }
+button:disabled { opacity: .5 }
+main { margin: 16px 2vw; display: grid; grid-template-columns: minmax(355px, 29vw) minmax(0, 1fr); gap: 16px; height: calc(100dvh - 170px); min-height: 480px }
+aside, #preview { background: white; border: 1px solid #dae3e6; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column }
+nav button { flex: 1 }
+#fields, #code { overflow: auto; flex: 1 }
+details { border-top: 1px solid #e1e8eb; padding: 0 16px 10px }
+summary { padding: 13px 0 5px; font-weight: 650 }
+p, .key, #stats, #size { color: #526974; font-size: 12px }
+p { margin: 4px 0 12px }
+.field { margin: 12px 0; display: grid; gap: 4px 8px; grid-template-columns: 1fr auto; align-items: center }
+.field button { padding: 0 5px; font-size: 12px }
+.key { font-family: monospace; overflow-wrap: anywhere }
+.value { display: flex; gap: 6px; grid-column: 1/-1; min-width: 0 }
+.value > :first-child:not([type=checkbox]) { flex: 1 }
+input[type=number] { width: 86px }
+input[type=color] { padding: 2px; height: 34px }
+textarea { width: 100%; height: calc(100% - 68px); resize: none; font: 13px/1.55 monospace; border: none; padding: 12px; white-space: pre }
+#viewport { flex: 1; overflow: auto; background: #e5ecee; display: flex }
+#frame { margin: auto; flex: none; overflow: hidden }
+#canvas { transform-origin: top left; background: white }
+svg { display: block }
+.radar-table { top: 0 !important; width: calc(100% - 100px) }
+.hover-underline:hover { text-decoration: underline }
+#status.error { color: #b52f24 }
+#status.warning { color: #915400 }
+@media (max-width: 820px) {
+  main { display: flex; flex-direction: column-reverse; height: auto }
+  #preview { height: 46dvh }
+  aside { height: 55dvh }
+  #preview:fullscreen { height: 100% }
+}

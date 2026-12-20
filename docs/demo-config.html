@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tech Radar · Configuration playground</title>
+  <link rel="stylesheet" href="demo-config.css">
+  <script defer src="https://d3js.org/d3.v7.min.js"></script>
+  <script defer src="radar.js"></script>
+  <script defer src="demo-config.js"></script>
+</head>
+<body>
+  <header>
+    <div><small>TECH RADAR</small><h1>Configuration playground</h1></div>
+    <select id="preset" aria-label="Preset">
+      <option>Default</option><option>Compact</option><option>High contrast</option>
+      <option>Minimal</option><option>Zoomed</option><option>Long labels</option>
+    </select>
+    <button id="reset">Reset</button>
+    <button id="import">Import JSON</button><input hidden type="file" id="file" accept=".json">
+    <button id="download" class="primary" title="Full radar configuration. The current index.html reads only date and entries.">Download JSON</button>
+  </header>
+  <main>
+    <aside>
+      <nav><button id="controls">Controls</button><button id="json">JSON</button><button id="changes">Changes</button></nav>
+      <div id="fields"></div>
+      <section id="code" hidden>
+        <div class="bar">
+          <label><input id="settings" type="checkbox"> Hide entries</label>
+          <button id="format">Format</button><button id="copy">Copy</button>
+        </div>
+        <textarea id="editor" aria-label="Configuration JSON" spellcheck="false"></textarea>
+      </section>
+    </aside>
+    <section id="preview">
+      <div class="bar">
+        <strong>Live preview</strong>
+        <select id="zoom" aria-label="Preview size">
+          <option value="fit">Fit to panel</option><option value="1">Actual size</option>
+          <option value=".5">50%</option><option value=".75">75%</option><option value="1.5">150%</option>
+        </select>
+        <button id="expand">Fullscreen</button>
+      </div>
+      <div id="viewport"><div id="frame"><div id="canvas"></div></div></div>
+      <div class="bar"><span id="stats"></span><span id="size"></span></div>
+    </section>
+  </main>
+  <footer><span id="status" role="status"></span><a href="demo-quadrants.html">Compare quadrant layouts ↗</a></footer>
+</body>
+</html>
