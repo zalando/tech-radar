@@ -1,0 +1,30 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #192f39; font: 14px/1.45 system-ui, sans-serif; background: #f1f5f6 }
+header, footer, .bar, nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; background: white }
+header, footer { padding: 12px 2vw }
+header div { margin-right: auto }
+footer { justify-content: space-between; border-top: 1px solid #dae3e6 }
+img { vertical-align: middle }
+.repo-link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+small, a { color: #006d63 }
+small { font-weight: 750; letter-spacing: .15em }
+h1 { margin: 0; font-size: 21px }
+.demo-nav { padding: 0 2vw 8px }
+.demo-nav a { text-decoration: none; padding: 6px 10px; border-radius: 6px }
+.demo-nav a:hover, .demo-nav [aria-current], button:hover, .apply:hover { background: #e6f4f1 }
+main { margin: 16px 2vw }
+.card { background: white; border: 1px solid #dae3e6; border-radius: 12px; overflow: hidden }
+button, .apply, select, input, textarea { font: inherit; color: inherit; background: white; border: 1px solid #c8d5db; border-radius: 6px; padding: 6px 9px; min-width: 0; max-width: 100%; accent-color: #00796b }
+button, summary, select { cursor: pointer }
+button.primary, button[aria-pressed=true], button[aria-expanded=true] { background: #006d63; color: white; border-color: #006d63 }
+button:disabled { opacity: .5 }
+textarea, pre { font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace }
+p code { font: 0.9em ui-monospace, SFMono-Regular, Consolas, monospace; background: #edf1f4; padding: 0.15em 0.35em; border-radius: 4px; overflow-wrap: anywhere }
+svg { display: block }
+.radar-table { top: 0 !important }
+.hover-underline:hover { text-decoration: underline }
+@media (max-width: 820px) {
+  .demo-nav { gap: 4px }
+  .demo-nav a { padding: 4px 6px }
+  header > a { order: -1 }
+}

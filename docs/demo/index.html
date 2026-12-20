@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tech Radar · Configuration playground</title>
-  <link rel="stylesheet" href="demo-config.css">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="playground.css">
   <script defer src="https://d3js.org/d3.v7.min.js"></script>
-  <script defer src="radar.js"></script>
-  <script defer src="demo-config.js"></script>
+  <script defer src="../radar.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="playground.js"></script>
 </head>
 <body>
   <header>
@@ -18,13 +20,18 @@
     </select>
     <button id="reset">Reset</button>
     <button id="import">Import JSON</button><input hidden type="file" id="file" accept=".json">
-    <button id="download" class="primary" title="Full radar configuration. The current index.html reads only date and entries.">Download JSON</button>
-    <a href="https://github.com/zalando/tech-radar" title="Tech Radar on GitHub">
-      <img src="github.svg" width="24" height="24" alt="Tech Radar on GitHub">
+    <button id="download" class="primary" title="Full radar configuration. The main radar page reads only date and entries.">Download JSON</button>
+    <a class="repo-link" href="https://github.com/zalando/tech-radar" title="Tech Radar on GitHub">
+      <img src="github.svg" width="20" height="20" alt="zalando/tech-radar on GitHub">
     </a>
   </header>
+  <nav class="demo-nav" aria-label="Radar demos">
+    <a href="index.html" aria-current="page">Configuration playground</a>
+    <a href="examples.html#examples">Examples: configuration options</a>
+    <a href="examples.html#demos">Examples: higher number of quadrants</a>
+  </nav>
   <main>
-    <aside>
+    <aside class="card">
       <nav><button id="controls">Controls</button><button id="json">JSON</button><button id="changes">Changes</button></nav>
       <div id="fields"></div>
       <section id="code" hidden>
@@ -33,9 +40,10 @@
           <button id="format">Format</button><button id="copy">Copy</button>
         </div>
         <textarea id="editor" aria-label="Configuration JSON" spellcheck="false"></textarea>
+        <div id="status" role="status"></div>
       </section>
     </aside>
-    <section id="preview">
+    <section id="preview" class="card">
       <div class="bar">
         <strong>Live preview</strong>
         <select id="zoom" aria-label="Preview size">
@@ -48,6 +56,11 @@
       <div class="bar"><span id="stats"></span><span id="size"></span></div>
     </section>
   </main>
-  <footer><span id="status" role="status"></span><a href="demo-quadrants.html">Compare quadrant layouts ↗</a></footer>
+  <footer>
+    <a class="repo-link" href="https://github.com/zalando/tech-radar" title="Tech Radar on GitHub">
+      <img src="github.svg" width="20" height="20" alt="">
+      zalando/tech-radar
+    </a>
+  </footer>
 </body>
 </html>

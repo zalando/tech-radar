@@ -354,6 +354,7 @@ function show(tab) {
   for (const id of ["controls", "json", "changes"]) $(id).setAttribute("aria-pressed", id === tab);
   $("fields").hidden = tab !== "controls";
   $("code").hidden = tab === "controls";
+  $("status").hidden = tab !== "json";
   $("editor").readOnly = tab === "changes";
   $("settings").parentElement.hidden = $("format").hidden = tab === "changes";
   if (tab === "controls") fields();
@@ -414,6 +415,7 @@ $("file").onchange = () => {
   $("file").value = "";
 };
 $("preset").onchange = () => {
+  if ($("preset").value === "example") return loadExample();
   const next = structuredClone(defaults);
   switch ($("preset").value) {
   case "Compact": next.scale = 0.7; break;
@@ -432,4 +434,15 @@ $("zoom").onchange = fit;
 $("expand").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("preview").requestFullscreen();
 document.onfullscreenchange = () => { $("expand").textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen"; };
 new ResizeObserver(fit).observe($("viewport"));
-load(config);
+const selectedExample = radarExamples.get(new URLSearchParams(location.search).get("example"));
+function loadExample() {
+  const next = Object.assign(structuredClone(defaults), structuredClone(selectedExample.data));
+  next.colors = Object.assign({}, defaults.colors, next.colors);
+  load(next);
+}
+if (selectedExample) {
+  $("preset").add(new Option(selectedExample.heading, "example", true, true));
+  loadExample();
+} else {
+  load(config);
+}

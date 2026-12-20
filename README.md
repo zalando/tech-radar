@@ -1,7 +1,7 @@
 # Motivation
 
 At [Zalando](http://zalando.de), we maintain a [public Tech
-Radar](http://zalando.github.io/tech-radar/) to help our engineering teams
+Radar](http://opensource.zalando.com/tech-radar/) to help our engineering teams
 align on technology choices. It is based on the [pioneering work
 by ThoughtWorks](https://www.thoughtworks.com/radar).
 
@@ -12,6 +12,13 @@ Feel free to use and adapt it for your own purposes.
 > [!NOTE]
 > Since v0.12, we're using d3.js v7. See [related PR](https://github.com/zalando/tech-radar/pull/197/files)
 > if you need to apply changes in your fork.
+
+## Demos
+
+Try the interactive demos:
+
+- [Configuration playground](https://opensource.zalando.com/tech-radar/demo/) — edit settings or JSON, preview changes live, and download your configuration.
+- [Configuration examples](https://opensource.zalando.com/tech-radar/demo/examples.html#examples) — explore different configuration examples, incl. those with less and more than four quadrants. Select **Show config** to inspect and copy the JSON for any radar or **Apply in playground** to use the configuration as baseline for further edits.
 
 ## Usage
 
@@ -33,7 +40,7 @@ Feel free to use and adapt it for your own purposes.
 ```js
 radar_visualization({
   repo_url: "https://github.com/zalando/tech-radar",
-  svg_id: "radar",
+  svg: "radar",
   width: 1450,
   height: 1000,
   scale: 1.0,
@@ -84,7 +91,10 @@ each ring an equal share of the radius. Legend positions are generated automatic
 still be overridden per quadrant via `legend_offset` (one `{x, y}` entry per quadrant).
 
 As a working example, you can check out `docs/index.html` &mdash; the source of our [public Tech
-Radar](http://zalando.github.io/tech-radar/).
+Radar](http://opensource.zalando.com/tech-radar/).
+
+See also our [Configuration playground](https://opensource.zalando.com/tech-radar/demo/) and 
+[Configuration examples](https://opensource.zalando.com/tech-radar/demo/examples.html#examples).
 
 ## Deployment
 
