@@ -26,7 +26,7 @@ Try the interactive demos:
 
 ```html
 <script src="https://d3js.org/d3.v7.min.js"></script>
-<script src="https://zalando.github.io/tech-radar/release/radar-0.12.js"></script>
+<script src="https://zalando.github.io/tech-radar/release/radar-0.13.js"></script>
 ```
 
 2. insert an empty `svg` tag:
